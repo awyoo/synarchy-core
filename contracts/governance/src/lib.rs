@@ -1,5 +1,5 @@
 #![no_std]
-use soroban_sdk::{contract, contractimpl, contracttype, Address, Env, String, Symbol, Vec};
+use soroban_sdk::{contract, contractimpl, contracttype, Address, Env, String, Symbol};
 
 #[contracttype]
 #[derive(Clone)]
@@ -33,8 +33,8 @@ pub enum DataKey {
     Admin,
     VotingContract,
     VotingPeriod,
-    QuorumBps,       // basis points, e.g. 1000 = 10%
-    ApprovalBps,     // basis points, e.g. 5100 = 51%
+    QuorumBps,   // basis points, e.g. 1000 = 10%
+    ApprovalBps, // basis points, e.g. 5100 = 51%
 }
 
 #[contract]
@@ -61,12 +61,7 @@ impl GovernanceContract {
         env.storage().instance().set(&DataKey::ProposalCount, &0u64);
     }
 
-    pub fn submit_proposal(
-        env: Env,
-        proposer: Address,
-        title: String,
-        description: String,
-    ) -> u64 {
+    pub fn submit_proposal(env: Env, proposer: Address, title: String, description: String) -> u64 {
         proposer.require_auth();
 
         let count: u64 = env.storage().instance().get(&DataKey::ProposalCount).unwrap_or(0);
@@ -91,7 +86,7 @@ impl GovernanceContract {
         id
     }
 
-    /// Called by the AI oracle bridge (admin-gated) to record oracle recommendation
+    /// Called by the AI oracle bridge (admin-gated) to record oracle recommendation.
     pub fn set_ai_recommendation(env: Env, proposal_id: u64, recommendation: Symbol) {
         let admin: Address = env.storage().instance().get(&DataKey::Admin).unwrap();
         admin.require_auth();
@@ -106,9 +101,10 @@ impl GovernanceContract {
         env.storage().persistent().set(&DataKey::Proposal(proposal_id), &proposal);
     }
 
+    /// Only callable by the voting contract. Rejects votes after the voting period ends.
     pub fn record_vote(env: Env, proposal_id: u64, support: bool, weight: i128) {
-        // Only callable by the voting contract
-        let voting_contract: Address = env.storage().instance().get(&DataKey::VotingContract).unwrap();
+        let voting_contract: Address =
+            env.storage().instance().get(&DataKey::VotingContract).unwrap();
         voting_contract.require_auth();
 
         let mut proposal: Proposal = env
@@ -116,6 +112,15 @@ impl GovernanceContract {
             .persistent()
             .get(&DataKey::Proposal(proposal_id))
             .expect("proposal not found");
+
+        if env.ledger().timestamp() > proposal.voting_end {
+            panic!("voting period ended");
+        }
+
+        match proposal.status {
+            ProposalStatus::Active => {}
+            _ => panic!("proposal not active"),
+        }
 
         if support {
             proposal.votes_for += weight;
@@ -126,12 +131,19 @@ impl GovernanceContract {
         env.storage().persistent().set(&DataKey::Proposal(proposal_id), &proposal);
     }
 
+    /// Tallies votes and sets final status. Can only be called once per proposal.
     pub fn finalize(env: Env, proposal_id: u64) -> ProposalStatus {
         let mut proposal: Proposal = env
             .storage()
             .persistent()
             .get(&DataKey::Proposal(proposal_id))
             .expect("proposal not found");
+
+        // Guard: only Active proposals can be finalized
+        match proposal.status {
+            ProposalStatus::Active => {}
+            _ => panic!("proposal already finalized"),
+        }
 
         if env.ledger().timestamp() < proposal.voting_end {
             panic!("voting period not ended");
@@ -141,12 +153,15 @@ impl GovernanceContract {
         let approval_bps: u32 = env.storage().instance().get(&DataKey::ApprovalBps).unwrap();
 
         let total = proposal.votes_for + proposal.votes_against;
-        // Simplified quorum check (real impl would compare against total supply)
         let passed = total > 0
             && (proposal.votes_for * 10000 / total) >= approval_bps as i128
             && total >= quorum_bps as i128;
 
-        proposal.status = if passed { ProposalStatus::Passed } else { ProposalStatus::Rejected };
+        proposal.status = if passed {
+            ProposalStatus::Passed
+        } else {
+            ProposalStatus::Rejected
+        };
         env.storage().persistent().set(&DataKey::Proposal(proposal_id), &proposal);
         proposal.status
     }

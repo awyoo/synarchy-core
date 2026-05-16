@@ -1,7 +1,7 @@
 import type { FastifyPluginAsync } from "fastify";
 import type { Proposal } from "@synarchy/types";
 
-// In production, these come from the Stellar contract state
+// In production these come from on-chain contract state via the SDK
 const MOCK_PROPOSALS: Proposal[] = [
   {
     id: "1",
@@ -28,9 +28,17 @@ export const proposalRoutes: FastifyPluginAsync = async (app) => {
   app.post<{ Body: Pick<Proposal, "title" | "description" | "proposer"> }>(
     "/",
     async (req, reply) => {
+      const { title, description, proposer } = req.body ?? {};
+
+      if (!title?.trim() || !description?.trim() || !proposer?.trim()) {
+        return reply.status(400).send({ error: "title, description, and proposer are required" });
+      }
+
       const proposal: Proposal = {
         id: String(Date.now()),
-        ...req.body,
+        title: title.trim(),
+        description: description.trim(),
+        proposer: proposer.trim(),
         status: "pending",
         votesFor: 0,
         votesAgainst: 0,

@@ -6,7 +6,7 @@ pub enum DataKey {
     Admin,
     GovernanceContract,
     Token,
-    Allocation(u64), // proposal_id -> amount
+    Allocation(u64),
 }
 
 #[contracttype]
@@ -33,7 +33,7 @@ impl TreasuryContract {
         env.storage().instance().set(&DataKey::Token, &token);
     }
 
-    /// Queue a fund allocation — only callable by governance contract after a passed proposal
+    /// Queue a fund allocation — only callable by the governance contract after a passed proposal.
     pub fn queue_allocation(
         env: Env,
         proposal_id: u64,
@@ -41,20 +41,26 @@ impl TreasuryContract {
         amount: i128,
         description: String,
     ) {
-        let governance: Address = env.storage().instance().get(&DataKey::GovernanceContract).unwrap();
+        if amount <= 0 {
+            panic!("amount must be positive");
+        }
+
+        let governance: Address =
+            env.storage().instance().get(&DataKey::GovernanceContract).unwrap();
         governance.require_auth();
 
-        let allocation = Allocation {
-            proposal_id,
-            recipient,
-            amount,
-            description,
-            executed: false,
-        };
-        env.storage().persistent().set(&DataKey::Allocation(proposal_id), &allocation);
+        // Prevent double-queuing the same proposal
+        if env.storage().persistent().has(&DataKey::Allocation(proposal_id)) {
+            panic!("allocation already queued");
+        }
+
+        env.storage().persistent().set(
+            &DataKey::Allocation(proposal_id),
+            &Allocation { proposal_id, recipient, amount, description, executed: false },
+        );
     }
 
-    /// Execute a queued allocation — admin-gated with timelock in production
+    /// Execute a queued allocation — admin-gated.
     pub fn execute_allocation(env: Env, proposal_id: u64) {
         let admin: Address = env.storage().instance().get(&DataKey::Admin).unwrap();
         admin.require_auth();
@@ -70,8 +76,7 @@ impl TreasuryContract {
         }
 
         let token_addr: Address = env.storage().instance().get(&DataKey::Token).unwrap();
-        let token_client = token::Client::new(&env, &token_addr);
-        token_client.transfer(
+        token::Client::new(&env, &token_addr).transfer(
             &env.current_contract_address(),
             &allocation.recipient,
             &allocation.amount,
@@ -83,7 +88,6 @@ impl TreasuryContract {
 
     pub fn balance(env: Env) -> i128 {
         let token_addr: Address = env.storage().instance().get(&DataKey::Token).unwrap();
-        let token_client = token::Client::new(&env, &token_addr);
-        token_client.balance(&env.current_contract_address())
+        token::Client::new(&env, &token_addr).balance(&env.current_contract_address())
     }
 }

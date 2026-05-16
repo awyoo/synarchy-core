@@ -1,5 +1,5 @@
 #![no_std]
-use soroban_sdk::{contract, contractimpl, contracttype, Address, Env};
+use soroban_sdk::{contract, contractimpl, contracttype, Address, Env, IntoVal};
 
 #[contracttype]
 pub enum DataKey {
@@ -38,31 +38,34 @@ impl VotingContract {
             panic!("already voted");
         }
 
-        // Weight = voter's token balance (read from token contract)
+        // Read voter's token balance for vote weight
         let token: Address = env.storage().instance().get(&DataKey::TokenContract).unwrap();
         let weight: i128 = env.invoke_contract(
             &token,
             &soroban_sdk::Symbol::new(&env, "balance"),
-            soroban_sdk::vec![&env, voter.to_val()],
+            soroban_sdk::vec![&env, voter.clone().into_val(&env)],
         );
 
         if weight <= 0 {
             panic!("no voting power");
         }
 
-        let record = VoteRecord { voter: voter.clone(), proposal_id, support, weight };
-        env.storage().persistent().set(&vote_key, &record);
+        env.storage().persistent().set(
+            &vote_key,
+            &VoteRecord { voter, proposal_id, support, weight },
+        );
 
-        // Notify governance contract
-        let governance: Address = env.storage().instance().get(&DataKey::GovernanceContract).unwrap();
+        // Notify governance contract to tally the vote
+        let governance: Address =
+            env.storage().instance().get(&DataKey::GovernanceContract).unwrap();
         let _: () = env.invoke_contract(
             &governance,
             &soroban_sdk::Symbol::new(&env, "record_vote"),
             soroban_sdk::vec![
                 &env,
-                proposal_id.into(),
-                support.into(),
-                weight.into(),
+                proposal_id.into_val(&env),
+                support.into_val(&env),
+                weight.into_val(&env),
             ],
         );
     }

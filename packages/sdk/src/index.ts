@@ -3,7 +3,6 @@ import {
   Networks,
   TransactionBuilder,
   BASE_FEE,
-  Keypair,
   type Account,
 } from "@stellar/stellar-sdk";
 
@@ -45,7 +44,10 @@ export class SynarchySDK {
     return new Contract(this.config.treasuryContractId);
   }
 
-  buildTx(sourceAccount: Account, operations: Parameters<TransactionBuilder["addOperation"]>[0][]) {
+  buildTx(
+    sourceAccount: Account,
+    operations: Parameters<TransactionBuilder["addOperation"]>[0][]
+  ) {
     const builder = new TransactionBuilder(sourceAccount, {
       fee: BASE_FEE,
       networkPassphrase: this.config.networkPassphrase,
