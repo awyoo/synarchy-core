@@ -6,4 +6,8 @@ dist
 .env.local
 .env*.local
 *.log
-target
+target/
+contracts/*/target/
+*.wasm
+.stellar/
+.soroban/
