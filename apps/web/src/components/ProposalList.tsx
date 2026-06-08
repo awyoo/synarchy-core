@@ -11,6 +11,7 @@ const STATUS_COLORS: Record<string, string> = {
   passed: "text-violet-400",
   rejected: "text-red-400",
   pending: "text-yellow-400",
+  executed: "text-blue-400",
 };
 
 export function ProposalList() {
