@@ -87,3 +87,6 @@ TREASURY_CONTRACT_ID=C...
 | Quorum | 10% of supply |
 | Approval threshold | 51% |
 | AI oracle weight | 20% advisory |
+
+See [Governance Parameters](./docs/governance-parameters.md) for the on-chain
+effect of each setting and the current advisory-only AI oracle behavior.
