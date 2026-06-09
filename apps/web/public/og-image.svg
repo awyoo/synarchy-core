@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Synarchy Synthetic Governance Protocol">
+  <rect width="1200" height="630" fill="#0a0a0f"/>
+  <rect x="72" y="72" width="1056" height="486" rx="32" fill="#12121a" stroke="#1e1e2e" stroke-width="2"/>
+  <path d="M171 162 245 205v86l-74 43-74-43v-86l74-43Z" fill="none" stroke="#7c3aed" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M128 254c17 28 69 28 86 0M130 226c14-24 66-24 82 0" fill="none" stroke="#e2e8f0" stroke-width="12" stroke-linecap="round"/>
+  <text x="300" y="250" fill="#e2e8f0" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="74" font-weight="700" letter-spacing="4">SYNARCHY</text>
+  <text x="306" y="318" fill="#a78bfa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="32" letter-spacing="2">Synthetic Governance Protocol</text>
+  <text x="306" y="386" fill="#94a3b8" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="28">AI-powered collective governance on Stellar</text>
+  <circle cx="998" cy="210" r="10" fill="#7c3aed"/>
+  <circle cx="1038" cy="210" r="10" fill="#e2e8f0"/>
+  <circle cx="1078" cy="210" r="10" fill="#7c3aed"/>
+</svg>

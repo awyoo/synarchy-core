@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Synarchy">
+  <rect width="64" height="64" rx="14" fill="#0a0a0f"/>
+  <path d="M32 10 51 21v22L32 54 13 43V21L32 10Z" fill="none" stroke="#7c3aed" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M21 34c4 7 18 7 22 0M22 27c3-6 17-6 20 0" fill="none" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round"/>
+</svg>
