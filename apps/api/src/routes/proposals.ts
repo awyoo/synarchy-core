@@ -6,13 +6,15 @@ const MOCK_PROPOSALS: Proposal[] = [
   {
     id: "1",
     title: "Allocate 10,000 XLM to AI Oracle Infrastructure",
-    description: "Fund the decentralized AI oracle network that provides governance analysis.",
+    description:
+      "Fund the decentralized AI oracle network that provides governance analysis.",
     proposer: "GXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
     status: "active",
     votesFor: 1200,
     votesAgainst: 340,
     createdAt: new Date().toISOString(),
-    aiAnalysis: "High alignment with protocol objectives. Risk: moderate. Recommendation: approve.",
+    aiAnalysis:
+      "High alignment with protocol objectives. Risk: moderate. Recommendation: approve.",
   },
 ];
 
@@ -29,16 +31,33 @@ export const proposalRoutes: FastifyPluginAsync = async (app) => {
     "/",
     async (req, reply) => {
       const { title, description, proposer } = req.body ?? {};
+      const trimmedTitle = title?.trim();
+      const trimmedDescription = description?.trim();
+      const trimmedProposer = proposer?.trim();
 
-      if (!title?.trim() || !description?.trim() || !proposer?.trim()) {
-        return reply.status(400).send({ error: "title, description, and proposer are required" });
+      if (!trimmedTitle || !trimmedDescription || !trimmedProposer) {
+        return reply
+          .status(400)
+          .send({ error: "title, description, and proposer are required" });
+      }
+
+      if (trimmedTitle.length > 120) {
+        return reply
+          .status(400)
+          .send({ error: "title must be 120 characters or fewer" });
+      }
+
+      if (trimmedDescription.length > 5000) {
+        return reply
+          .status(400)
+          .send({ error: "description must be 5000 characters or fewer" });
       }
 
       const proposal: Proposal = {
         id: String(Date.now()),
-        title: title.trim(),
-        description: description.trim(),
-        proposer: proposer.trim(),
+        title: trimmedTitle,
+        description: trimmedDescription,
+        proposer: trimmedProposer,
         status: "pending",
         votesFor: 0,
         votesAgainst: 0,
@@ -46,6 +65,6 @@ export const proposalRoutes: FastifyPluginAsync = async (app) => {
       };
       MOCK_PROPOSALS.push(proposal);
       return reply.status(201).send(proposal);
-    }
+    },
   );
 };
